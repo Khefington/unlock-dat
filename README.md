@@ -1,5 +1,5 @@
 # Unlock-DAT
-**Unlock Downtime Application Throttling**
+**Unlock Default App Throttling**
 
 A lightweight [UE4SS](https://github.com) Lua mod that removes the hardcoded 60 FPS cap in menus, loading screens, and pause states across most Unreal Engine 4 and Unreal Engine 5 games.
 
