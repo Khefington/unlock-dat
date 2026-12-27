@@ -14,12 +14,12 @@ A lightweight [UE4SS](https://github.com) Lua mod that removes the hardcoded 60 
 ---
 
 ### 📦 Requirements
-* **[RE-UE4SS](https://github.com)** (v3.0.0 or newer recommended) installed in your game's `Win64` folder.
+* **[RE-UE4SS]([https://github.com](https://github.com/UE4SS-RE/RE-UE4SS))** (v3.0.0 or newer recommended) installed in your game's `Win64` folder.
 
 ---
 
 ### 🛠️ Installation
-1. Install **[RE-UE4SS](https://github.com)** (v3.0.0+) into your game's `Win64` directory (`...\<GameName>\Binaries\Win64\`).
+1. Install **[RE-UE4SS]([https://github.com](https://github.com/UE4SS-RE/RE-UE4SS))** (v3.0.0+) into your game's `Win64` directory (`...\<GameName>\Binaries\Win64\`).
 2. Download and extract **`UnlockDAT.zip`**.
 3. Drop the **`UnlockDAT`** folder directly into your game's `Mods` folder:
    ```text
