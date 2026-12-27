@@ -1,39 +1,48 @@
-local UEHelpers = require("UEHelpers")
--- Default: 0
--- 0 removes limit, setting number > 0 sets the limit
-local FPSCap = 0
-local is_bSmoothEnabled = false
+-- 0 unlocks framerate for gameplay & menus, but I would still suggest artificially capping your if you set to 0, and stick with <= 60 for cutscenes
+local MenuAndGameplayCap = 0
+local CutsceneCap = 60
 
-local function UnlockFPS()
-    -- 1. Remove pause/menu FPS limit on GameInstance
+local function ApplyFPS(cap)
+    -- Change FPS limit on pause seperately to hopefully fix issue with cutscenes
     local gi = FindFirstOf("GameInstance")
     if gi and gi:IsValid() then
-        -- Safely check if the property exists in this specific UE game before writing
         pcall(function()
-            gi.FpsLimitOnPause = FPSCap
+            gi.FpsLimitOnPause = cap
         end)
     end
 
-    -- 2. Disable engine-level frame rate smoothing
-    local engine = FindFirstOf("GameEngine")
-    if engine and engine:IsValid() then
-        pcall(function()
-            engine.bSmoothFrameRate = is_bSmoothEnabled
-        end)
-    end
-
-    -- 3. Fallback: Force t.MaxFPS 0 via KismetSystemLibrary for stubborn menu caps
+    -- As a stopgap, just set total fps to the cap param. This probably forces a lower fps if your limit on pause is higher. Not sure though
     local kismet = StaticFindObject("/Script/Engine.Default__KismetSystemLibrary")
-    local pc = UEHelpers.GetPlayerController()
+    local pc = FindFirstOf("PlayerController")
     if kismet and kismet:IsValid() and pc and pc:IsValid() then
-        kismet:ExecuteConsoleCommand(pc, "t.MaxFPS " + FPSCap, pc)
+        kismet:ExecuteConsoleCommand(pc, "t.MaxFPS " .. tostring(cap), pc)
     end
 end
 
--- Run immediately on script load
-UnlockFPS()
+-- Initial call during game boot to apply to gameplay and pause menus
+ApplyFPS(MenuAndGameplayCap)
 
--- Re-apply whenever a new level, menu, or player controller initializes
+-- Apply at load and level transitions
 RegisterHook("/Script/Engine.PlayerController:ClientRestart", function()
-    UnlockFPS()
+    ApplyFPS(MenuAndGameplayCap)
+end)
+
+-- Temporarily cap to 60 FPS during pre-rendered videos
+pcall(function()
+    RegisterHook("/Script/MediaAssets.MediaPlayer:OpenSource", function()
+        ApplyFPS(CutsceneCap)
+    end)
+    RegisterHook("/Script/MediaAssets.MediaPlayer:Close", function()
+        ApplyFPS(MenuAndGameplayCap)
+    end)
+end)
+
+-- Temporarily cap to 60 FPS during in-engine LevelSequence cutscenes (Bosses)
+pcall(function()
+    RegisterHook("/Script/LevelSequence.LevelSequencePlayer:Play", function()
+        ApplyFPS(CutsceneCap)
+    end)
+    RegisterHook("/Script/LevelSequence.LevelSequencePlayer:Stop", function()
+        ApplyFPS(MenuAndGameplayCap)
+    end)
 end)
